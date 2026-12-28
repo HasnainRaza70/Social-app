@@ -7,6 +7,7 @@ export default function CreatePost({ addNewPost }) {
 const [text, setText] = useState(''); 
 const [image, setImage] = useState(''); 
 const [error, setError] = useState(''); 
+const [posting,setPosting]= useState(false);
 // When the user picks a photo, turn it into text (base64) so we can save it. 
 function handleImage(e) { 
 const file = e.target.files[0]; 
@@ -27,6 +28,7 @@ if (!text.trim() && !image) {
 setError('Write something or add an image'); 
 return; 
 } 
+setPosting(true);
 try { 
 const response = await api.post('/posts', { text, image }); 
 addNewPost(response.data); // show it at the top of the feed 
@@ -34,7 +36,9 @@ setText('');
 setImage(''); 
 } catch (err) { 
 setError(err.response?.data?.message || 'Could not post'); 
-} 
+} finally {
+  setPosting(false);
+}
 } 
 return ( 
 <Paper sx={{ p: 2, mb: 3, border: '1px solid #1f2937' }}> 
@@ -57,8 +61,14 @@ alignItems: 'center', mt: 2 }}>
 <input hidden accept="image/*" type="file" onChange={handleImage} 
 /> 
 </IconButton> 
-<Button variant="outlined" onClick={handlePost} sx={{ borderRadius: 8 
-}}>Post</Button> 
+  <Button
+  variant="outlined"
+  onClick={handlePost}
+  disabled={posting}
+  sx={{ borderRadius: 8 }}
+>
+  {posting ? 'Posting...' : 'Post'}
+</Button>
 </Box> 
 </Paper> 
 ); 
