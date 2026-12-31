@@ -1,11 +1,11 @@
 const express = require('express'); 
 const Post = require('../models/Post'); 
-const checkLogin = require('../middleware/checkLogin'); 
+const checkLogin = require('../middleware/checkLogin');
+const {producer}=require('../kafka'); 
 const router = express.Router(); 
 // GET ALL POSTS: newest first, a few at a time (pagination) 
 // Example: /api/posts?page=2 
 router.get('/', async (req, res) => { 
-4 / 19
 try { 
 const page = Number(req.query.page) || 1; 
 const limit = 5; 
@@ -50,7 +50,10 @@ post.likes = post.likes.filter((name) => name !== req.username);
 post.likes.push(req.username); 
 } 
 await post.save(); 
-5 / 19
+await producer.send({
+    topic:'post-liked',
+    messages:[{value:JSON.stringify({postId: req.params.id, username:req.username})}]
+});
 res.json(post); 
 } catch (error) { 
 res.status(500).json({ message: 'Server error' }); 
