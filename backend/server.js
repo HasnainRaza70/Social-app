@@ -12,7 +12,6 @@ app.use('/api/posts', require('./routes/posts'));
 mongoose 
 .connect(process.env.MONGO_URI) 
 .then(() => { 
-6 / 19
 console.log('MongoDB connected'); 
 app.listen(process.env.PORT || 5000, () => console.log('Server is running')); 
 }) 
