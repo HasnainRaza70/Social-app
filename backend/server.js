@@ -1,3 +1,4 @@
+require('./consumer.js')
 require('dotenv').config(); // loads the .env file 
 const express = require('express'); 
 const mongoose = require('mongoose'); 
